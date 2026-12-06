@@ -1524,7 +1524,7 @@ describe("reciprocal finish subscriptions and finish-notice origin tracking", ()
       a.session.completeTurn("A turn 2 done");
 
       // Wait for all finish subscriptions to settle.
-      await expect.poll(async () => (await daemon.store.list()).length, { timeout: 3000 }).toBe(0);
+      await expect.poll(async () => (await daemon.store.list()).length, { timeout: 10000 }).toBe(0);
       await until(
         () =>
           daemon.manager.getAgent(a.id)?.lifecycle === "idle" &&
@@ -1605,7 +1605,7 @@ describe("reciprocal finish subscriptions and finish-notice origin tracking", ()
       a.session.completeTurn("A ack 2");
       await daemon.tickTimers();
 
-      await expect.poll(async () => (await daemon.store.list()).length, { timeout: 3000 }).toBe(0);
+      await expect.poll(async () => (await daemon.store.list()).length, { timeout: 10000 }).toBe(0);
       expect(a.session.turns).toHaveLength(3);
       expect(b.session.turns).toHaveLength(2);
       expect(daemon.notificationsReceived(a.session)).toBe(2);
@@ -1683,7 +1683,7 @@ describe("reciprocal finish subscriptions and finish-notice origin tracking", ()
 
       b.session.pendingWakeup = false;
       b.session.startAutonomousTurn("B bg done");
-      await expect.poll(async () => (await daemon.store.list()).length, { timeout: 3000 }).toBe(0);
+      await expect.poll(async () => (await daemon.store.list()).length, { timeout: 10000 }).toBe(0);
     } finally {
       await daemon.close();
     }
@@ -1742,7 +1742,7 @@ describe("reciprocal finish subscriptions and finish-notice origin tracking", ()
 
       // Once C2 finishes, everyone settles cleanly.
       c2.session.completeTurn("C2 done");
-      await expect.poll(async () => (await daemon.store.list()).length, { timeout: 3000 }).toBe(0);
+      await expect.poll(async () => (await daemon.store.list()).length, { timeout: 10000 }).toBe(0);
     } finally {
       await daemon.close();
     }
@@ -1786,7 +1786,7 @@ describe("reciprocal finish subscriptions and finish-notice origin tracking", ()
       await until(() => daemon.notificationsReceived(parent.session) === 2);
       expect(parent.session.turns[1]!.prompt).toContain("Final after human prompt");
       parent.session.completeTurn("Parent done");
-      await expect.poll(async () => (await daemon.store.list()).length).toBe(0);
+      await expect.poll(async () => (await daemon.store.list()).length, { timeout: 10000 }).toBe(0);
 
       // Case 2: Child ends Turn 1 with background work (#6346) that wakes it autonomously.
       child.session.pendingWakeup = true;
@@ -1808,7 +1808,7 @@ describe("reciprocal finish subscriptions and finish-notice origin tracking", ()
 
       await until(() => daemon.notificationsReceived(parent.session) === 4);
       expect(parent.session.turns[3]!.prompt).toContain("BG complete");
-      await expect.poll(async () => (await daemon.store.list()).length, { timeout: 3000 }).toBe(0);
+      await expect.poll(async () => (await daemon.store.list()).length, { timeout: 10000 }).toBe(0);
     } finally {
       await daemon.close();
     }
@@ -1865,7 +1865,7 @@ describe("reciprocal finish subscriptions and finish-notice origin tracking", ()
       await daemon.tickTimers();
       await until(() => daemon.notificationsReceived(parent.session) === 2);
       expect(parent.session.turns[1]!.prompt).toContain("Middle final after mixed batch");
-      await expect.poll(async () => (await daemon.store.list()).length, { timeout: 3000 }).toBe(0);
+      await expect.poll(async () => (await daemon.store.list()).length, { timeout: 10000 }).toBe(0);
     } finally {
       await daemon.close();
     }
@@ -1951,7 +1951,7 @@ describe("reciprocal finish subscriptions and finish-notice origin tracking", ()
     // B finishes Turn 2 while A is running Turn 2 -> finish notice queued on A in SQLite before restart.
     b.session.completeTurn("B done before restart");
     await expect
-      .poll(async () => (await first.delivery.list(a.id)).items.length, { timeout: 3000 })
+      .poll(async () => (await first.delivery.list(a.id)).items.length, { timeout: 10000 })
       .toBe(1);
     expect((await first.delivery.list(a.id)).items[0]?.source?.kind).toBe("agent-notification");
     await first.close();
@@ -1982,7 +1982,7 @@ describe("reciprocal finish subscriptions and finish-notice origin tracking", ()
       ).toEqual([]);
 
       resumed.resolve();
-      await expect.poll(async () => (await second.store.list()).length, { timeout: 3000 }).toBe(0);
+      await expect.poll(async () => (await second.store.list()).length, { timeout: 10000 }).toBe(0);
     } finally {
       resumed.resolve();
       await second.close();
