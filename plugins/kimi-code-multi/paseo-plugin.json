@@ -1,0 +1,6 @@
+{
+  "id": "kimi-code-multi",
+  "requirements": {
+    "paseo": ">=0.11.0"
+  }
+}
